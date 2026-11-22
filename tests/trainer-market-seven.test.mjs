@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {RANKS,createMarket,buy}=require('../data/trainer-market-seven-core.js');
+const offer=(id,speciesId,formId='',rank=1)=>({id,speciesId,formId,rank,sourceUrl:'https://example.org/battle',verified:true});
+test('sept prix fixes',()=>assert.deepEqual(Object.values(RANKS),[200,350,500,650,700,800,1000]));
+test('exclusivité globale entre rangs',()=>{const m=createMarket([offer('a',25,'',1),offer('b',25,'',7)]);assert.throws(()=>buy(buy(m,1,'a'),2,'b'),/déjà vendue/);});
+test('formes régionales distinctes',()=>{const m=createMarket([offer('a',52,'',1),offer('b',52,'alola',7)]);assert.equal(buy(buy(m,1,'a'),2,'b').players[2].purchases.length,1);});
+test('limite six et budgets individuels',()=>{const offers=Array.from({length:7},(_,i)=>offer('p'+i,100+i));let m=createMarket(offers,1500);for(let i=0;i<6;i++)m=buy(m,1,'p'+i);assert.throws(()=>buy(m,1,'p6'),/six Pokémon/);assert.equal(m.players[2].purchases.length,0);});
+test('refus des offres non vérifiées et immutabilité',()=>{assert.throws(()=>createMarket([{...offer('x',25),verified:false}]),/non vérifiée/);const m=createMarket([offer('x',25)]);buy(m,1,'x');assert.equal(m.players[1].purchases.length,0);});
