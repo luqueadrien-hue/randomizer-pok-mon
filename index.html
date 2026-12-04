@@ -242,25 +242,26 @@ audio.pokemonZoneAudio{display:block;width:100%;max-width:100%;min-width:0;box-s
 <option value="shinypalette">31. Palette Shiny</option>
 <option value="weight">32. Poids</option>
 <option value="zonemusic">33. Pokémon par musique de zone</option>
-<option value="wildgift">34. Pokémon sauvage ou cadeau ?</option>
-<option value="firstconsole">35. Première console d’apparition</option>
-<option value="firstlastletter">36. Première et dernière lettre</option>
-<option value="firstregion">37. Première région d’apparition</option>
-<option value="stat-hp">38. PV à l'aveugle</option>
-<option value="quatuor">39. Quatuor mais en trio</option>
-<option value="phoneticrebus">40. Rébus phonétique</option>
-<option value="evyield">41. Rendement EV</option>
-<option value="genderrate">42. Répartition des genres</option>
-<option value="resistances">43. Résistances / immunités</option>
-<option value="stat-highest">44. Statistique dominante / la plus haute</option>
-<option value="stat-lowest">45. Statistique la plus basse</option>
-<option value="height">46. Taille</option>
-<option value="ability">47. Talents et talent caché</option>
-<option value="capturerate">48. Taux de capture</option>
-<option value="stats">49. Total de stats (BST)</option>
-<option value="triochoice">50. Trio : accepter ou refuser</option>
-<option value="typeblind">51. Type à l'aveugle</option>
-<option value="stat-speed">52. Vitesse à l'aveugle</option>
+<option value="previousdex">34. Pokémon précédent dans le Pokédex</option>
+<option value="wildgift">35. Pokémon sauvage ou cadeau ?</option>
+<option value="firstconsole">36. Première console d’apparition</option>
+<option value="firstlastletter">37. Première et dernière lettre</option>
+<option value="firstregion">38. Première région d’apparition</option>
+<option value="stat-hp">39. PV à l'aveugle</option>
+<option value="quatuor">40. Quatuor mais en trio</option>
+<option value="phoneticrebus">41. Rébus phonétique</option>
+<option value="evyield">42. Rendement EV</option>
+<option value="genderrate">43. Répartition des genres</option>
+<option value="resistances">44. Résistances / immunités</option>
+<option value="stat-highest">45. Statistique dominante / la plus haute</option>
+<option value="stat-lowest">46. Statistique la plus basse</option>
+<option value="height">47. Taille</option>
+<option value="ability">48. Talents et talent caché</option>
+<option value="capturerate">49. Taux de capture</option>
+<option value="stats">50. Total de stats (BST)</option>
+<option value="triochoice">51. Trio : accepter ou refuser</option>
+<option value="typeblind">52. Type à l'aveugle</option>
+<option value="stat-speed">53. Vitesse à l'aveugle</option>
 <option value="egg">🥚 Œufs par type — 1 type ou 2 types</option>
 <option value="learnleave">📦 Apprendre ou à laisser</option>
 <option value="randombox">📦 Boîte randomisée</option>
@@ -542,7 +543,7 @@ function formRevealText(p){return p?.formKey&&concealedFormName(p)!==p.name?'For
 function mpLite(x){return {id:x.p.id,clue:x.clue||'',isLie:!!x.isLie,lieText:x.lieText||null,displayName:x.displayName||null,dexSource:x.dexSource||null,evoFinal:!!x.evoFinal,pb:x.pb||null,offerLabel:x.offerLabel||null,musicAnswer:x.musicAnswer||null,eggType:x.eggType||null}}
 let mpLastReveal=null,mpSeenRevealId=null;
 async function mpSnapshot(){
- return {qPhase:gameMode.value==="quatuor"?qPhase:null,qDecoy:gameMode.value==="quatuor"?qDecoy:null,qMode:gameMode.value==="quatuor"?qMode:null,player,revealEvent:mpLastReveal,mode:gameMode.value,luckDie:gameMode.value==='luckdice'?luckDie:null,luckUsedFaces:gameMode.value==='luckdice'?luckUsedFaces:null,pcBoxSlots:gameMode.value==='randombox'?pcBoxSlots:null,pcBoxPhase:gameMode.value==='randombox'?pcBoxPhase:null,pcBoxBans:gameMode.value==='randombox'?pcBoxBans:null,proposalOwnerId:mpPrivateBatchOwner,footprintResult:gameMode.value==='footprint'?{revealed:!!window.footprintRevealed,score:Number(window.footprintScore)||0}:null,settings:{eggStyle:document.getElementById("eggStyle")?.value||"single",eggDex:document.getElementById("eggDex")?.value||"sv",teamSize:teamSize.value,choiceCount:choiceCount.value,legend:legend.value,generation:generation.value,evolutionStage:document.getElementById("evolutionStage")?.value||"all",typeMode:typeMode.value,revealMode:revealMode.value,lieMode:lieMode.value,boxSize:boxSize.value,competitiveGeneration:competitiveGeneration.value,evolutionMergedStyle:document.getElementById('evolutionMergedStyle').value,abilityMergedStyle:document.getElementById('abilityMergedStyle').value,habitatMergedStyle:document.getElementById('habitatMergedStyle').value,statHighestMergedStyle:document.getElementById('statHighestMergedStyle').value},current:current.map(x=>({pokemonId:gameMode.value==='luckdice'&&!batchLocked?null:(x.p?.id||null),formKey:(gameMode.value==='footprint'||gameMode.value==='quatuor'||isLoreTrio(gameMode.value))?(x.p?.formKey||null):null,clue:gameMode.value==='luckdice'&&!batchLocked?'🎲 D60 : '+(luckDie?.face||'?')+'/60 — '+mpEsc(luckDie?.name||''):(x.clue||''),offerLabel:x.offerLabel||null,eggType:x.eggType||null,eggHint:x.eggHint||null,dexSource:x.dexSource||null,dexChoices:gameMode.value==='dexdesc'?(x.dexChoices||[]):null,dexSelected:gameMode.value==='dexdesc'?(x.dexSelected??null):null,bodyCrop:isBodyMode(gameMode.value)?(x.p._bodyCrop?.image||null):null})),teams:{1:teams[1].map(p=>p.id),2:teams[2].map(p=>p.id)},footprintTeamForms:(gameMode.value==='footprint'||gameMode.value==='quatuor'||isLoreTrio(gameMode.value))?{1:teams[1].map(p=>p.formKey||null),2:teams[2].map(p=>p.formKey||null)}:null,batchLocked,sixRoundCounts,sixRoundOwners,monoSeen:{1:[...monoSeen[1]],2:[...monoSeen[2]]},monoExcluded:{1:[...monoExcluded[1]],2:[...monoExcluded[2]]},monoDiceType,monoDiceFaces,monoDiceResult,dealStage:gameMode.value==='learnleave'?dealStage:0,dealFirstClue:gameMode.value==='learnleave'&&dealStage===1?(starterOffer.querySelector('.clue')?.innerHTML||''):null,turn:turn.textContent,updated:Date.now()};
+ return {prevStyle:gameMode.value==="previousdex"?prevStyle:null,qPhase:gameMode.value==="quatuor"?qPhase:null,qDecoy:gameMode.value==="quatuor"?qDecoy:null,qMode:gameMode.value==="quatuor"?qMode:null,player,revealEvent:mpLastReveal,mode:gameMode.value,luckDie:gameMode.value==='luckdice'?luckDie:null,luckUsedFaces:gameMode.value==='luckdice'?luckUsedFaces:null,pcBoxSlots:gameMode.value==='randombox'?pcBoxSlots:null,pcBoxPhase:gameMode.value==='randombox'?pcBoxPhase:null,pcBoxBans:gameMode.value==='randombox'?pcBoxBans:null,proposalOwnerId:mpPrivateBatchOwner,footprintResult:gameMode.value==='footprint'?{revealed:!!window.footprintRevealed,score:Number(window.footprintScore)||0}:null,settings:{eggStyle:document.getElementById("eggStyle")?.value||"single",eggDex:document.getElementById("eggDex")?.value||"sv",teamSize:teamSize.value,choiceCount:choiceCount.value,legend:legend.value,generation:generation.value,evolutionStage:document.getElementById("evolutionStage")?.value||"all",typeMode:typeMode.value,revealMode:revealMode.value,lieMode:lieMode.value,boxSize:boxSize.value,competitiveGeneration:competitiveGeneration.value,evolutionMergedStyle:document.getElementById('evolutionMergedStyle').value,abilityMergedStyle:document.getElementById('abilityMergedStyle').value,habitatMergedStyle:document.getElementById('habitatMergedStyle').value,statHighestMergedStyle:document.getElementById('statHighestMergedStyle').value},current:current.map(x=>({prevHint:x.prevHint||null,prevLie:gameMode.value==="previousdex"?!!x.isLie:null,pokemonId:gameMode.value==='luckdice'&&!batchLocked?null:(x.p?.id||null),formKey:(gameMode.value==='footprint'||gameMode.value==='previousdex'||gameMode.value==='quatuor'||isLoreTrio(gameMode.value))?(x.p?.formKey||null):null,clue:gameMode.value==='luckdice'&&!batchLocked?'🎲 D60 : '+(luckDie?.face||'?')+'/60 — '+mpEsc(luckDie?.name||''):(x.clue||''),offerLabel:x.offerLabel||null,eggType:x.eggType||null,eggHint:x.eggHint||null,dexSource:x.dexSource||null,dexChoices:gameMode.value==='dexdesc'?(x.dexChoices||[]):null,dexSelected:gameMode.value==='dexdesc'?(x.dexSelected??null):null,bodyCrop:isBodyMode(gameMode.value)?(x.p._bodyCrop?.image||null):null})),teams:{1:teams[1].map(p=>p.id),2:teams[2].map(p=>p.id)},footprintTeamForms:(gameMode.value==='footprint'||gameMode.value==='previousdex'||gameMode.value==='quatuor'||isLoreTrio(gameMode.value))?{1:teams[1].map(p=>p.formKey||null),2:teams[2].map(p=>p.formKey||null)}:null,batchLocked,sixRoundCounts,sixRoundOwners,monoSeen:{1:[...monoSeen[1]],2:[...monoSeen[2]]},monoExcluded:{1:[...monoExcluded[1]],2:[...monoExcluded[2]]},monoDiceType,monoDiceFaces,monoDiceResult,dealStage:gameMode.value==='learnleave'?dealStage:0,dealFirstClue:gameMode.value==='learnleave'&&dealStage===1?(starterOffer.querySelector('.clue')?.innerHTML||''):null,turn:turn.textContent,updated:Date.now()};
 }
 async function mpSyncState(){
  if(!mpSession||gameMode.value==='triochoice')return;
@@ -573,12 +574,12 @@ async function mpHydrateState(st){
   if(st.mode==='realhabitat'&&!Object.hasOwn(z,'habitatMergedStyle'))document.getElementById('habitatMergedStyle').value='real';
   if(st.mode==='dominantstat'&&!Object.hasOwn(z,'statHighestMergedStyle'))document.getElementById('statHighestMergedStyle').value='hard';
   document.getElementById('eggStyleWrap').style.display=st.mode==='egg'?'':'none';document.getElementById('eggDexWrap').style.display=st.mode==='egg'?'':'none';if(typeof updateModePanels==='function')updateModePanels();if(typeof syncMergedModeControls==='function')syncMergedModeControls();if(typeof syncCompetitiveGeneration==='function')syncCompetitiveGeneration();if(typeof trainerMarketRender==='function')trainerMarketRender();if(window.TrainerDraft6)window.TrainerDraft6.render();
-  if(st.mode==="quatuor"){qPhase=st.qPhase||"setup";qDecoy=st.qDecoy??-1;qMode=st.qMode||"choice";qBlind=false;}const mine=!!mpSession&&!!st.proposalOwnerId&&st.proposalOwnerId===mpSession.id;
+  if(st.mode==="previousdex"){prevStyle=st.prevStyle||"mixed";prevBlind=false;}if(st.mode==="quatuor"){qPhase=st.qPhase||"setup";qDecoy=st.qDecoy??-1;qMode=st.qMode||"choice";qBlind=false;}const mine=!!mpSession&&!!st.proposalOwnerId&&st.proposalOwnerId===mpSession.id;
   mpPrivateBatchOwner=st.proposalOwnerId||null;if(st.mode==='footprint'){window.footprintRevealed=!!st.footprintResult?.revealed;window.footprintScore=Number(st.footprintResult?.score)||0;}
   if(st.mode==='randombox'){pcBoxSlots=st.pcBoxSlots||null;pcBoxPhase=st.pcBoxPhase||'pick';pcBoxBans=st.pcBoxBans||{1:[],2:[]};current=[];}else if(!mine)current=[];
   teams={1:await Promise.all(((st.teams&&st.teams[1])||[]).map((id,i)=>footprintRestoreTeamPokemon(id,st.footprintTeamForms?.[1]?.[i]))),2:await Promise.all(((st.teams&&st.teams[2])||[]).map((id,i)=>footprintRestoreTeamPokemon(id,st.footprintTeamForms?.[2]?.[i])))};player=st.player||1;batchLocked=!!st.batchLocked;sixRoundCounts=st.sixRoundCounts||sixRoundCounts;sixRoundOwners=st.sixRoundOwners||sixRoundOwners;if(st.monoSeen)for(const n of [1,2])monoSeen[n]=new Set(st.monoSeen[n]||[]);if(st.monoExcluded)for(const n of [1,2])monoExcluded[n]=new Set(st.monoExcluded[n]||[]);monoDiceType=st.monoDiceType||null;monoDiceFaces=st.monoDiceFaces||[];monoDiceResult=st.monoDiceResult||null;
   if(!mine&&st.mode!=='randombox'&&st.mode!=='learnleave'&&Array.isArray(st.current)){
-   current=await Promise.all(st.current.map(async x=>({p:x.pokemonId?((st.mode==='footprint'||st.mode==='quatuor'||isLoreTrio(st.mode))&&x.formKey?await getSpecialForm([...FOOTPRINT_REGIONAL_FORMS,...SPECIAL_FORM_POOL].find(f=>f.api===x.formKey)||{base:x.pokemonId,api:x.formKey,label:x.formKey}):await getP(x.pokemonId)):null,clue:x.clue||'',eggType:x.eggType||null,eggHint:x.eggHint||null,isLie:false,dexSource:x.dexSource||null,dexChoices:x.dexChoices||null,dexSelected:x.dexSelected??null})));
+   current=await Promise.all(st.current.map(async x=>({p:x.pokemonId?((st.mode==='footprint'||st.mode==='previousdex'||st.mode==='quatuor'||isLoreTrio(st.mode))&&x.formKey?await getSpecialForm([...FOOTPRINT_REGIONAL_FORMS,...SPECIAL_FORM_POOL].find(f=>f.api===x.formKey)||{base:x.pokemonId,api:x.formKey,label:x.formKey}):await getP(x.pokemonId)):null,clue:x.clue||'',prevHint:x.prevHint||null,eggType:x.eggType||null,eggHint:x.eggHint||null,isLie:!!x.prevLie,dexSource:x.dexSource||null,dexChoices:x.dexChoices||null,dexSelected:x.dexSelected??null})));
   }
   if(st.revealEvent?.id&&st.revealEvent.id!==mpSeenRevealId){const ev=st.revealEvent;mpSeenRevealId=ev.id;if(mpSession&&ev.origin!==mpSession.id){try{if(st.mode==='egg'&&ev.eggIds)eggRevealAll(ev.eggIds);else pokeReleaseAnimation(await getP(ev.pokemonId))}catch(e){console.warn('Animation distante',e)}}}
   if(st.turn)turn.textContent=st.turn;
@@ -591,7 +592,7 @@ async function mpHydrateState(st){
    }
   }else if(!mine){starterOffer.innerHTML=''}
   if(st.mode==='randombox'){render();}else if(mine){if(st.mode!=='learnleave'||st.dealStage!==1)render();else cards.innerHTML='';}
-  else if(st.mode==="quatuor")renderQuatuor();else if(isLoreTrio(st.mode))renderLoreTrio();
+  else if(st.mode==="previousdex")renderPrevious();else if(st.mode==="quatuor")renderQuatuor();else if(isLoreTrio(st.mode))renderLoreTrio();
   else if(st.mode==='egg')renderEggs();
    else if(st.mode==='phoneticrebus')cards.innerHTML='<div style="grid-column:1/-1;text-align:center"><strong>🧩 Rébus phonétiques</strong> — devine les Pokémon.</div>'+(st.current||[]).map((x,i)=>'<div class="card"><div class="name">Pokémon mystère '+(i+1)+'</div><div class="gameClue">'+(x.clue||'Rébus indisponible')+'</div>'+(mpSession&&mpSession.id===mpSeats[player]&&!st.batchLocked?'<button onclick="pick('+i+')">Choisir ce Pokémon</button>':'')+'</div>').join('');
   else if(st.mode==='luckdice'&&!mine){cards.innerHTML='<div style="grid-column:1/-1;text-align:center">🎲 Dé partagé : face '+(luckDie?.face||'?')+'/60 — '+mpEsc(luckDie?.name||'')+'</div>'+(st.current||[]).map((x,i)=>'<div class="card"><div class="name">Pokémon mystère '+(i+1)+'</div><div class="gameClue">'+mpEsc(luckPublished[i]||'🔒 Indice masqué')+'</div>'+(mpSession?.id===mpSeats[player]&&!batchLocked?'<button type="button" onclick="luckAsk('+i+')">Demander la révélation</button><button onclick="pick('+i+')">Choisir</button>':'')+'</div>').join('');}
@@ -2302,6 +2303,12 @@ async function pcBoxPick(i){
  }catch(e){console.warn('Action PC commune',e);alert('Action non enregistrée : '+e.message)}
  finally{pcBoxBusy=false}
 }
+let prevStyle='mixed',prevBlind=false;
+const prevFamilyCache=new Map();
+async function prevFamily(id){if(!prevFamilyCache.has(id)){const sp=await apiJson('https://pokeapi.co/api/v2/pokemon-species/'+id);const chain=await apiJson(sp.evolution_chain.url);const ids=[];function walk(n){ids.push(Number(n.species.url.match(/(\d+)\/?$/)[1]));(n.evolves_to||[]).forEach(walk)}walk(chain.chain);prevFamilyCache.set(id,ids)}return prevFamilyCache.get(id)}
+async function prevCandidates(p,style){if(style==='direct')return [p.id===1?1025:p.id-1];const own=await prevFamily(p.id);let n=Math.min(...own)-1;if(n<1)n=1025;for(let j=0;j<1025;j++){const f=await prevFamily(n);if(!f.some(x=>own.includes(x)))return f;n=n===1?1025:n-1}throw Error('Famille précédente introuvable')}
+async function prevPrepare(){prevBlind=false;for(const x of current){const style=prevStyle==='mixed'?(Math.random()<.5?'direct':'family'):prevStyle;const ids=await prevCandidates(x.p,style);const hint=await getP(ids[Math.floor(Math.random()*ids.length)]);x.prevHint={id:hint.id,name:hint.name,img:hint.img,style};x.clue=(style==='direct'?'Précédent direct : ':'Famille précédente : ')+hint.name;x.isLie=false}if(lieMode.value==='yes'){const x=current[Math.floor(Math.random()*current.length)];const excluded=new Set([x.p.id,...await prevCandidates(x.p,'direct'),...await prevCandidates(x.p,'family')]);let id;do{id=1+Math.floor(Math.random()*1025)}while(excluded.has(id));const hint=await getP(id);x.prevHint={...x.prevHint,id:hint.id,name:hint.name,img:hint.img};x.clue=(x.prevHint.style==='direct'?'Précédent direct : ':'Famille précédente : ')+hint.name;x.isLie=true}}
+function renderPrevious(){const org=!mpSession?!prevBlind:mpSession.id===mpSeats[player===1?2:1];cards.classList.remove('boxModeGrid');cards.innerHTML='<div style="grid-column:1/-1"><b>Pokémon précédent dans le Pokédex national</b><br><label>Variante <select id="prevStyle" onchange="prevStyle=this.value;mpSyncState()" '+(!org||current.length&&!batchLocked?'disabled':'')+'><option value="direct">Précédent direct</option><option value="family">Famille précédente</option><option value="mixed">Mixte</option></select></label></div>'+current.map((x,i)=>'<div class="card"><div class="name">'+(org||batchLocked?mpEsc(x.p?.name||''):'Pokémon mystère '+(i+1))+'</div>'+(x.prevHint?.img?'<img src="'+mpEsc(x.prevHint.img)+'">':'')+'<div class="gameClue">'+mpEsc(x.clue||'')+'</div>'+(org&&x.isLie?'<b>Indice mensonger</b>':'')+(!org&&!batchLocked&&(!mpSession||mpSession.id===mpSeats[player])?'<button onclick="pick('+i+')">Choisir</button>':'')+'</div>').join('')+(!mpSession&&org&&!batchLocked&&current.length===3?'<button onclick="prevBlind=true;renderPrevious()">Masquer et passer au devineur</button>':'');document.getElementById('prevStyle').value=prevStyle}
 let qPhase='setup',qDecoy=-1,qBlind=false,qMode='choice';
 function qOrganizer(){return !mpSession?!qBlind:mpSession.id===mpSeats[player===1?2:1]}
 function qLock(i){if(!qOrganizer()||qPhase!=='setup'||current.length!==4)return;qDecoy=i<0?Math.floor(Math.random()*4):i;if(qDecoy>3)return;qPhase='guess';renderQuatuor();mpSyncState()}
@@ -2352,7 +2359,7 @@ async function rollCards(){
  }
  dealPanel.style.display='none';
  let n=parseInt(choiceCount.value)||3;n=Math.max(2,Math.min(12,n));if(gameMode.value==='footprint')n=3;if(gameMode.value==='luckdice'){luckRoll();n=3;}if(typeMode.value==='random-d10')n=3;if(['hangman','anagramtrio'].includes(gameMode.value))n=3;else choiceCount.value=n;hangmanState=null;
- if(gameMode.value==="quatuor"){if(current.length&&!batchLocked)throw Error("Termine la manche avant de relancer.");n=4;qPhase="setup";qDecoy=-1;qBlind=false;}const qCategory=["dexnumber","typeblind","stats","stat-hp","stat-attack","stat-defense","stat-speed","height","weight","species","capturerate","movelearn","ability"][Math.floor(Math.random()*13)];if(isLoreTrio(gameMode.value)){n=3;choiceCount.value=3;}const loreIndices=isLoreTrio(gameMode.value)?loreOrder(gameMode.value):null;
+ if(gameMode.value==="previousdex"){n=3;choiceCount.value=3;prevBlind=false;}if(gameMode.value==="quatuor"){if(current.length&&!batchLocked)throw Error("Termine la manche avant de relancer.");n=4;qPhase="setup";qDecoy=-1;qBlind=false;}const qCategory=["dexnumber","typeblind","stats","stat-hp","stat-attack","stat-defense","stat-speed","height","weight","species","capturerate","movelearn","ability"][Math.floor(Math.random()*13)];if(isLoreTrio(gameMode.value)){n=3;choiceCount.value=3;}const loreIndices=isLoreTrio(gameMode.value)?loreOrder(gameMode.value):null;
  const used=new Set();let footprintDeadline=Infinity;const footprintCandidates=gameMode.value==='footprint'?Array.from({length:649},(_,i)=>i+1):[];
  if(footprintCandidates.length){for(let i=footprintCandidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[footprintCandidates[i],footprintCandidates[j]]=[footprintCandidates[j],footprintCandidates[i]]}}current=[];if(gameMode.value==='footprint'){window.footprintRevealed=false;window.footprintScore=0;}batchLocked=false;gmInfo.textContent='';gmPanel.style.display='none';cards.innerHTML=pokeWaitingHTML('Trois Pokémon mystères en préparation…');if(mpSession){current=[];mpLastReveal=null;await mpSyncState()}
  if(gameMode.value==='footprint')footprintDeadline=Date.now()+18000;
@@ -2492,7 +2499,7 @@ async function rollCards(){
    current.forEach(x=>x.clue=clue(x.p,chosen));
    turn.textContent=`🎲 Défi aléatoire : ${gameTexts[chosen]||chosen}`;
  }
- if(gameMode.value==="quatuor"&&qMode==="auto"){qDecoy=Math.floor(Math.random()*4);qPhase="guess";}await applyLieMode();
+ if(gameMode.value==="previousdex")await prevPrepare();if(gameMode.value==="quatuor"&&qMode==="auto"){qDecoy=Math.floor(Math.random()*4);qPhase="guess";}await applyLieMode();
  render();
  await mpSyncState();
  if(['hangman','anagramtrio'].includes(gameMode.value)&&mpSession)await mpRoom(mpSession.room).child('hangman').set({phase:'setup',ids:current.map(x=>x.p.id),generator:mpSession.id,guesser:mpSeats[player],player,updated:Date.now()});
@@ -2502,7 +2509,7 @@ async function rollCards(){
 async function applyLieMode(){
  gmInfo.textContent='';
  gmPanel.style.display='none';
- if(gameMode.value==="quatuor"||isLoreTrio(gameMode.value)||gameMode.value==='egg'||lieMode.value!=='yes'||!current.length)return;
+ if(gameMode.value==="previousdex"||gameMode.value==="quatuor"||isLoreTrio(gameMode.value)||gameMode.value==='egg'||lieMode.value!=='yes'||!current.length)return;
 
  const idx=Math.floor(Math.random()*current.length);
  const target=current[idx];
@@ -2932,7 +2939,7 @@ function renderEggs(){
  }).join('');
 }
 
-function render(){if(gameMode.value==="quatuor"){renderQuatuor();return;}if(isLoreTrio(gameMode.value)){renderLoreTrio();return;}if(gameMode.value==='egg'){renderEggs();return;}
+function render(){if(gameMode.value==="previousdex"){renderPrevious();return;}if(gameMode.value==="quatuor"){renderQuatuor();return;}if(isLoreTrio(gameMode.value)){renderLoreTrio();return;}if(gameMode.value==='egg'){renderEggs();return;}
  if(gameMode.value==='phoneticrebus'){cards.classList.remove('boxModeGrid');const isGenerator=!mpSession||mpSession.id===mpSeats[player===1?2:1];cards.innerHTML=(isGenerator?'<div style="grid-column:1/-1;text-align:center"><strong>🔑 Vue du joueur qui randomise</strong> — réponses privées.</div>':'<div style="grid-column:1/-1;text-align:center"><strong>🧩 Rébus phonétiques</strong> — devine les Pokémon.</div>')+current.map((x,i)=>'<div class="card" id="c'+i+'"><div class="name">'+(isGenerator?mpEsc(x.p?.name||'Pokémon'):'Pokémon mystère '+(i+1))+'</div><div class="gameClue">'+(x.clue||'Rébus indisponible')+'</div>'+(!isGenerator&&(!mpSession||mpSession.id===mpSeats[player])&&!batchLocked?'<button onclick="pick('+i+')">Choisir ce Pokémon</button>':'')+'</div>').join('')+(isGenerator&&!mpSession?'<div style="grid-column:1/-1;text-align:center"><button type="button" onclick="hidePhoneticAnswers()">🔒 Passer aux joueurs</button></div>':'');return}
  if(gameMode.value==='footprint'){
   cards.classList.remove('boxModeGrid');
