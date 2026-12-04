@@ -247,19 +247,20 @@ audio.pokemonZoneAudio{display:block;width:100%;max-width:100%;min-width:0;box-s
 <option value="firstlastletter">36. Première et dernière lettre</option>
 <option value="firstregion">37. Première région d’apparition</option>
 <option value="stat-hp">38. PV à l'aveugle</option>
-<option value="phoneticrebus">39. Rébus phonétique</option>
-<option value="evyield">40. Rendement EV</option>
-<option value="genderrate">41. Répartition des genres</option>
-<option value="resistances">42. Résistances / immunités</option>
-<option value="stat-highest">43. Statistique dominante / la plus haute</option>
-<option value="stat-lowest">44. Statistique la plus basse</option>
-<option value="height">45. Taille</option>
-<option value="ability">46. Talents et talent caché</option>
-<option value="capturerate">47. Taux de capture</option>
-<option value="stats">48. Total de stats (BST)</option>
-<option value="triochoice">49. Trio : accepter ou refuser</option>
-<option value="typeblind">50. Type à l'aveugle</option>
-<option value="stat-speed">51. Vitesse à l'aveugle</option>
+<option value="quatuor">39. Quatuor mais en trio</option>
+<option value="phoneticrebus">40. Rébus phonétique</option>
+<option value="evyield">41. Rendement EV</option>
+<option value="genderrate">42. Répartition des genres</option>
+<option value="resistances">43. Résistances / immunités</option>
+<option value="stat-highest">44. Statistique dominante / la plus haute</option>
+<option value="stat-lowest">45. Statistique la plus basse</option>
+<option value="height">46. Taille</option>
+<option value="ability">47. Talents et talent caché</option>
+<option value="capturerate">48. Taux de capture</option>
+<option value="stats">49. Total de stats (BST)</option>
+<option value="triochoice">50. Trio : accepter ou refuser</option>
+<option value="typeblind">51. Type à l'aveugle</option>
+<option value="stat-speed">52. Vitesse à l'aveugle</option>
 <option value="egg">🥚 Œufs par type — 1 type ou 2 types</option>
 <option value="learnleave">📦 Apprendre ou à laisser</option>
 <option value="randombox">📦 Boîte randomisée</option>
@@ -541,7 +542,7 @@ function formRevealText(p){return p?.formKey&&concealedFormName(p)!==p.name?'For
 function mpLite(x){return {id:x.p.id,clue:x.clue||'',isLie:!!x.isLie,lieText:x.lieText||null,displayName:x.displayName||null,dexSource:x.dexSource||null,evoFinal:!!x.evoFinal,pb:x.pb||null,offerLabel:x.offerLabel||null,musicAnswer:x.musicAnswer||null,eggType:x.eggType||null}}
 let mpLastReveal=null,mpSeenRevealId=null;
 async function mpSnapshot(){
- return {player,revealEvent:mpLastReveal,mode:gameMode.value,luckDie:gameMode.value==='luckdice'?luckDie:null,luckUsedFaces:gameMode.value==='luckdice'?luckUsedFaces:null,pcBoxSlots:gameMode.value==='randombox'?pcBoxSlots:null,pcBoxPhase:gameMode.value==='randombox'?pcBoxPhase:null,pcBoxBans:gameMode.value==='randombox'?pcBoxBans:null,proposalOwnerId:mpPrivateBatchOwner,footprintResult:gameMode.value==='footprint'?{revealed:!!window.footprintRevealed,score:Number(window.footprintScore)||0}:null,settings:{eggStyle:document.getElementById("eggStyle")?.value||"single",eggDex:document.getElementById("eggDex")?.value||"sv",teamSize:teamSize.value,choiceCount:choiceCount.value,legend:legend.value,generation:generation.value,evolutionStage:document.getElementById("evolutionStage")?.value||"all",typeMode:typeMode.value,revealMode:revealMode.value,lieMode:lieMode.value,boxSize:boxSize.value,competitiveGeneration:competitiveGeneration.value,evolutionMergedStyle:document.getElementById('evolutionMergedStyle').value,abilityMergedStyle:document.getElementById('abilityMergedStyle').value,habitatMergedStyle:document.getElementById('habitatMergedStyle').value,statHighestMergedStyle:document.getElementById('statHighestMergedStyle').value},current:current.map(x=>({pokemonId:gameMode.value==='luckdice'&&!batchLocked?null:(x.p?.id||null),formKey:(gameMode.value==='footprint'||isLoreTrio(gameMode.value))?(x.p?.formKey||null):null,clue:gameMode.value==='luckdice'&&!batchLocked?'🎲 D60 : '+(luckDie?.face||'?')+'/60 — '+mpEsc(luckDie?.name||''):(x.clue||''),offerLabel:x.offerLabel||null,eggType:x.eggType||null,eggHint:x.eggHint||null,dexSource:x.dexSource||null,dexChoices:gameMode.value==='dexdesc'?(x.dexChoices||[]):null,dexSelected:gameMode.value==='dexdesc'?(x.dexSelected??null):null,bodyCrop:isBodyMode(gameMode.value)?(x.p._bodyCrop?.image||null):null})),teams:{1:teams[1].map(p=>p.id),2:teams[2].map(p=>p.id)},footprintTeamForms:(gameMode.value==='footprint'||isLoreTrio(gameMode.value))?{1:teams[1].map(p=>p.formKey||null),2:teams[2].map(p=>p.formKey||null)}:null,batchLocked,sixRoundCounts,sixRoundOwners,monoSeen:{1:[...monoSeen[1]],2:[...monoSeen[2]]},monoExcluded:{1:[...monoExcluded[1]],2:[...monoExcluded[2]]},monoDiceType,monoDiceFaces,monoDiceResult,dealStage:gameMode.value==='learnleave'?dealStage:0,dealFirstClue:gameMode.value==='learnleave'&&dealStage===1?(starterOffer.querySelector('.clue')?.innerHTML||''):null,turn:turn.textContent,updated:Date.now()};
+ return {qPhase:gameMode.value==="quatuor"?qPhase:null,qDecoy:gameMode.value==="quatuor"?qDecoy:null,qMode:gameMode.value==="quatuor"?qMode:null,player,revealEvent:mpLastReveal,mode:gameMode.value,luckDie:gameMode.value==='luckdice'?luckDie:null,luckUsedFaces:gameMode.value==='luckdice'?luckUsedFaces:null,pcBoxSlots:gameMode.value==='randombox'?pcBoxSlots:null,pcBoxPhase:gameMode.value==='randombox'?pcBoxPhase:null,pcBoxBans:gameMode.value==='randombox'?pcBoxBans:null,proposalOwnerId:mpPrivateBatchOwner,footprintResult:gameMode.value==='footprint'?{revealed:!!window.footprintRevealed,score:Number(window.footprintScore)||0}:null,settings:{eggStyle:document.getElementById("eggStyle")?.value||"single",eggDex:document.getElementById("eggDex")?.value||"sv",teamSize:teamSize.value,choiceCount:choiceCount.value,legend:legend.value,generation:generation.value,evolutionStage:document.getElementById("evolutionStage")?.value||"all",typeMode:typeMode.value,revealMode:revealMode.value,lieMode:lieMode.value,boxSize:boxSize.value,competitiveGeneration:competitiveGeneration.value,evolutionMergedStyle:document.getElementById('evolutionMergedStyle').value,abilityMergedStyle:document.getElementById('abilityMergedStyle').value,habitatMergedStyle:document.getElementById('habitatMergedStyle').value,statHighestMergedStyle:document.getElementById('statHighestMergedStyle').value},current:current.map(x=>({pokemonId:gameMode.value==='luckdice'&&!batchLocked?null:(x.p?.id||null),formKey:(gameMode.value==='footprint'||gameMode.value==='quatuor'||isLoreTrio(gameMode.value))?(x.p?.formKey||null):null,clue:gameMode.value==='luckdice'&&!batchLocked?'🎲 D60 : '+(luckDie?.face||'?')+'/60 — '+mpEsc(luckDie?.name||''):(x.clue||''),offerLabel:x.offerLabel||null,eggType:x.eggType||null,eggHint:x.eggHint||null,dexSource:x.dexSource||null,dexChoices:gameMode.value==='dexdesc'?(x.dexChoices||[]):null,dexSelected:gameMode.value==='dexdesc'?(x.dexSelected??null):null,bodyCrop:isBodyMode(gameMode.value)?(x.p._bodyCrop?.image||null):null})),teams:{1:teams[1].map(p=>p.id),2:teams[2].map(p=>p.id)},footprintTeamForms:(gameMode.value==='footprint'||gameMode.value==='quatuor'||isLoreTrio(gameMode.value))?{1:teams[1].map(p=>p.formKey||null),2:teams[2].map(p=>p.formKey||null)}:null,batchLocked,sixRoundCounts,sixRoundOwners,monoSeen:{1:[...monoSeen[1]],2:[...monoSeen[2]]},monoExcluded:{1:[...monoExcluded[1]],2:[...monoExcluded[2]]},monoDiceType,monoDiceFaces,monoDiceResult,dealStage:gameMode.value==='learnleave'?dealStage:0,dealFirstClue:gameMode.value==='learnleave'&&dealStage===1?(starterOffer.querySelector('.clue')?.innerHTML||''):null,turn:turn.textContent,updated:Date.now()};
 }
 async function mpSyncState(){
  if(!mpSession||gameMode.value==='triochoice')return;
@@ -572,12 +573,12 @@ async function mpHydrateState(st){
   if(st.mode==='realhabitat'&&!Object.hasOwn(z,'habitatMergedStyle'))document.getElementById('habitatMergedStyle').value='real';
   if(st.mode==='dominantstat'&&!Object.hasOwn(z,'statHighestMergedStyle'))document.getElementById('statHighestMergedStyle').value='hard';
   document.getElementById('eggStyleWrap').style.display=st.mode==='egg'?'':'none';document.getElementById('eggDexWrap').style.display=st.mode==='egg'?'':'none';if(typeof updateModePanels==='function')updateModePanels();if(typeof syncMergedModeControls==='function')syncMergedModeControls();if(typeof syncCompetitiveGeneration==='function')syncCompetitiveGeneration();if(typeof trainerMarketRender==='function')trainerMarketRender();if(window.TrainerDraft6)window.TrainerDraft6.render();
-  const mine=!!mpSession&&!!st.proposalOwnerId&&st.proposalOwnerId===mpSession.id;
+  if(st.mode==="quatuor"){qPhase=st.qPhase||"setup";qDecoy=st.qDecoy??-1;qMode=st.qMode||"choice";qBlind=false;}const mine=!!mpSession&&!!st.proposalOwnerId&&st.proposalOwnerId===mpSession.id;
   mpPrivateBatchOwner=st.proposalOwnerId||null;if(st.mode==='footprint'){window.footprintRevealed=!!st.footprintResult?.revealed;window.footprintScore=Number(st.footprintResult?.score)||0;}
   if(st.mode==='randombox'){pcBoxSlots=st.pcBoxSlots||null;pcBoxPhase=st.pcBoxPhase||'pick';pcBoxBans=st.pcBoxBans||{1:[],2:[]};current=[];}else if(!mine)current=[];
   teams={1:await Promise.all(((st.teams&&st.teams[1])||[]).map((id,i)=>footprintRestoreTeamPokemon(id,st.footprintTeamForms?.[1]?.[i]))),2:await Promise.all(((st.teams&&st.teams[2])||[]).map((id,i)=>footprintRestoreTeamPokemon(id,st.footprintTeamForms?.[2]?.[i])))};player=st.player||1;batchLocked=!!st.batchLocked;sixRoundCounts=st.sixRoundCounts||sixRoundCounts;sixRoundOwners=st.sixRoundOwners||sixRoundOwners;if(st.monoSeen)for(const n of [1,2])monoSeen[n]=new Set(st.monoSeen[n]||[]);if(st.monoExcluded)for(const n of [1,2])monoExcluded[n]=new Set(st.monoExcluded[n]||[]);monoDiceType=st.monoDiceType||null;monoDiceFaces=st.monoDiceFaces||[];monoDiceResult=st.monoDiceResult||null;
   if(!mine&&st.mode!=='randombox'&&st.mode!=='learnleave'&&Array.isArray(st.current)){
-   current=await Promise.all(st.current.map(async x=>({p:x.pokemonId?((st.mode==='footprint'||isLoreTrio(st.mode))&&x.formKey?await getSpecialForm([...FOOTPRINT_REGIONAL_FORMS,...SPECIAL_FORM_POOL].find(f=>f.api===x.formKey)||{base:x.pokemonId,api:x.formKey,label:x.formKey}):await getP(x.pokemonId)):null,clue:x.clue||'',eggType:x.eggType||null,eggHint:x.eggHint||null,isLie:false,dexSource:x.dexSource||null,dexChoices:x.dexChoices||null,dexSelected:x.dexSelected??null})));
+   current=await Promise.all(st.current.map(async x=>({p:x.pokemonId?((st.mode==='footprint'||st.mode==='quatuor'||isLoreTrio(st.mode))&&x.formKey?await getSpecialForm([...FOOTPRINT_REGIONAL_FORMS,...SPECIAL_FORM_POOL].find(f=>f.api===x.formKey)||{base:x.pokemonId,api:x.formKey,label:x.formKey}):await getP(x.pokemonId)):null,clue:x.clue||'',eggType:x.eggType||null,eggHint:x.eggHint||null,isLie:false,dexSource:x.dexSource||null,dexChoices:x.dexChoices||null,dexSelected:x.dexSelected??null})));
   }
   if(st.revealEvent?.id&&st.revealEvent.id!==mpSeenRevealId){const ev=st.revealEvent;mpSeenRevealId=ev.id;if(mpSession&&ev.origin!==mpSession.id){try{if(st.mode==='egg'&&ev.eggIds)eggRevealAll(ev.eggIds);else pokeReleaseAnimation(await getP(ev.pokemonId))}catch(e){console.warn('Animation distante',e)}}}
   if(st.turn)turn.textContent=st.turn;
@@ -590,7 +591,7 @@ async function mpHydrateState(st){
    }
   }else if(!mine){starterOffer.innerHTML=''}
   if(st.mode==='randombox'){render();}else if(mine){if(st.mode!=='learnleave'||st.dealStage!==1)render();else cards.innerHTML='';}
-  else if(isLoreTrio(st.mode))renderLoreTrio();
+  else if(st.mode==="quatuor")renderQuatuor();else if(isLoreTrio(st.mode))renderLoreTrio();
   else if(st.mode==='egg')renderEggs();
    else if(st.mode==='phoneticrebus')cards.innerHTML='<div style="grid-column:1/-1;text-align:center"><strong>🧩 Rébus phonétiques</strong> — devine les Pokémon.</div>'+(st.current||[]).map((x,i)=>'<div class="card"><div class="name">Pokémon mystère '+(i+1)+'</div><div class="gameClue">'+(x.clue||'Rébus indisponible')+'</div>'+(mpSession&&mpSession.id===mpSeats[player]&&!st.batchLocked?'<button onclick="pick('+i+')">Choisir ce Pokémon</button>':'')+'</div>').join('');
   else if(st.mode==='luckdice'&&!mine){cards.innerHTML='<div style="grid-column:1/-1;text-align:center">🎲 Dé partagé : face '+(luckDie?.face||'?')+'/60 — '+mpEsc(luckDie?.name||'')+'</div>'+(st.current||[]).map((x,i)=>'<div class="card"><div class="name">Pokémon mystère '+(i+1)+'</div><div class="gameClue">'+mpEsc(luckPublished[i]||'🔒 Indice masqué')+'</div>'+(mpSession?.id===mpSeats[player]&&!batchLocked?'<button type="button" onclick="luckAsk('+i+')">Demander la révélation</button><button onclick="pick('+i+')">Choisir</button>':'')+'</div>').join('');}
@@ -2301,6 +2302,12 @@ async function pcBoxPick(i){
  }catch(e){console.warn('Action PC commune',e);alert('Action non enregistrée : '+e.message)}
  finally{pcBoxBusy=false}
 }
+let qPhase='setup',qDecoy=-1,qBlind=false,qMode='choice';
+function qOrganizer(){return !mpSession?!qBlind:mpSession.id===mpSeats[player===1?2:1]}
+function qLock(i){if(!qOrganizer()||qPhase!=='setup'||current.length!==4)return;qDecoy=i<0?Math.floor(Math.random()*4):i;if(qDecoy>3)return;qPhase='guess';renderQuatuor();mpSyncState()}
+function qSelect(i){if(batchLocked||qPhase!=='guess'||(mpSession?mpSession.id!==mpSeats[player]:!qBlind)||!current[i])return;if(i===qDecoy){qPhase='penalty';qBlind=false;renderQuatuor();mpSyncState()}else{qPhase='award';pick(i)}}
+function qAward(i){if(!qOrganizer()||qPhase!=='penalty'||i===qDecoy||!current[i])return;qPhase='award';pick(i)}
+function renderQuatuor(){const org=qOrganizer(),show=org||batchLocked;cards.classList.remove('boxModeGrid');cards.innerHTML='<div style="grid-column:1/-1"><b>Quatuor mais en trio</b> — quatre indices, trois Pokémon disponibles.<br>'+(!current.length?'':qPhase==='setup'?'Désignation du leurre':qPhase==='penalty'?'Leurre choisi : le randomiseur impose un Pokémon.':batchLocked?'Manche terminée':'Choisis un indice')+'</div>'+(!current.length&&org?'<label>Leurre <select onchange="qMode=this.value"><option value="choice">Au choix à chaque manche</option><option value="auto">Automatique</option><option value="manual">Manuel</option></select></label>':'')+current.map((x,i)=>'<div class="card"><div class="name">'+(show&&x.p?mpEsc(x.p.name):'Proposition '+(i+1))+'</div>'+ (show&&x.p&&i!==qDecoy&&qPhase!=='setup'?'<img src="'+mpEsc(x.p.img||'')+'">':'')+'<div class="gameClue">'+mpEsc(x.clue||'')+'</div>'+(show&&i===qDecoy?'<b>Leurre — indisponible</b>':'')+(org&&qPhase==='setup'&&qMode!=='auto'?'<button onclick="qLock('+i+')">Exclure ce Pokémon</button>':'')+(!org&&qPhase==='guess'&&!batchLocked&&(!mpSession||mpSession.id===mpSeats[player])?'<button onclick="qSelect('+i+')">Choisir</button>':'')+(org&&qPhase==='penalty'&&i!==qDecoy?'<button onclick="qAward('+i+')">Imposer</button>':'')+'</div>').join('')+(org&&qPhase==='setup'&&current.length===4&&qMode!=='manual'?'<button onclick="qLock(-1)">Leurre automatique</button>':'')+(!mpSession&&org&&qPhase==='guess'&&!batchLocked?'<button onclick="qBlind=true;renderQuatuor()">Masquer et passer au devineur</button>':'');}
 function isLoreTrio(m){return m==='lorehome'||m==='lorefight'}
 function loreOrder(m,rng=Math.random){const a=['sleep','eat',m==='lorehome'?'home':'fight'];for(let i=2;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function loreClue(p,k){
@@ -2345,7 +2352,7 @@ async function rollCards(){
  }
  dealPanel.style.display='none';
  let n=parseInt(choiceCount.value)||3;n=Math.max(2,Math.min(12,n));if(gameMode.value==='footprint')n=3;if(gameMode.value==='luckdice'){luckRoll();n=3;}if(typeMode.value==='random-d10')n=3;if(['hangman','anagramtrio'].includes(gameMode.value))n=3;else choiceCount.value=n;hangmanState=null;
- if(isLoreTrio(gameMode.value)){n=3;choiceCount.value=3;}const loreIndices=isLoreTrio(gameMode.value)?loreOrder(gameMode.value):null;
+ if(gameMode.value==="quatuor"){if(current.length&&!batchLocked)throw Error("Termine la manche avant de relancer.");n=4;qPhase="setup";qDecoy=-1;qBlind=false;}const qCategory=["dexnumber","typeblind","stats","stat-hp","stat-attack","stat-defense","stat-speed","height","weight","species","capturerate","movelearn","ability"][Math.floor(Math.random()*13)];if(isLoreTrio(gameMode.value)){n=3;choiceCount.value=3;}const loreIndices=isLoreTrio(gameMode.value)?loreOrder(gameMode.value):null;
  const used=new Set();let footprintDeadline=Infinity;const footprintCandidates=gameMode.value==='footprint'?Array.from({length:649},(_,i)=>i+1):[];
  if(footprintCandidates.length){for(let i=footprintCandidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[footprintCandidates[i],footprintCandidates[j]]=[footprintCandidates[j],footprintCandidates[i]]}}current=[];if(gameMode.value==='footprint'){window.footprintRevealed=false;window.footprintScore=0;}batchLocked=false;gmInfo.textContent='';gmPanel.style.display='none';cards.innerHTML=pokeWaitingHTML('Trois Pokémon mystères en préparation…');if(mpSession){current=[];mpLastReveal=null;await mpSyncState()}
  if(gameMode.value==='footprint')footprintDeadline=Date.now()+18000;
@@ -2381,7 +2388,7 @@ async function rollCards(){
     return;
    }
   }else p=diceMode?await monoDraw(player,monoDiceType,used):await draw(used);
-   let c=loreIndices?loreClue(p,loreIndices[i]):clue(p,gameMode.value);
+   let c=gameMode.value==="quatuor"?(qCategory==="movelearn"?await randomRealMove(p):clue(p,qCategory)):loreIndices?loreClue(p,loreIndices[i]):clue(p,gameMode.value);
    if(isBodyMode(gameMode.value)){const crop=await bodyCrop(p);if(!crop){i--;used.delete(p.id);if(!window.__bodyCropFailures)window.__bodyCropFailures=0;if(++window.__bodyCropFailures>20)throw Error('Illustrations insuffisantes pour créer des extraits. Réessaie avec d’autres filtres.');continue}window.__bodyCropFailures=0;p._bodyCrop=crop;c='🔍 Partie du corps à identifier (découpe automatique, à confirmer par l’organisateur)';}
    if(gameMode.value==='movelearn') c='⚔️ '+await randomRealMove(p);
    if(gameMode.value==='japanesename')c=await japaneseNameClue(p);
@@ -2485,7 +2492,7 @@ async function rollCards(){
    current.forEach(x=>x.clue=clue(x.p,chosen));
    turn.textContent=`🎲 Défi aléatoire : ${gameTexts[chosen]||chosen}`;
  }
- await applyLieMode();
+ if(gameMode.value==="quatuor"&&qMode==="auto"){qDecoy=Math.floor(Math.random()*4);qPhase="guess";}await applyLieMode();
  render();
  await mpSyncState();
  if(['hangman','anagramtrio'].includes(gameMode.value)&&mpSession)await mpRoom(mpSession.room).child('hangman').set({phase:'setup',ids:current.map(x=>x.p.id),generator:mpSession.id,guesser:mpSeats[player],player,updated:Date.now()});
@@ -2495,7 +2502,7 @@ async function rollCards(){
 async function applyLieMode(){
  gmInfo.textContent='';
  gmPanel.style.display='none';
- if(isLoreTrio(gameMode.value)||gameMode.value==='egg'||lieMode.value!=='yes'||!current.length)return;
+ if(gameMode.value==="quatuor"||isLoreTrio(gameMode.value)||gameMode.value==='egg'||lieMode.value!=='yes'||!current.length)return;
 
  const idx=Math.floor(Math.random()*current.length);
  const target=current[idx];
@@ -2925,7 +2932,7 @@ function renderEggs(){
  }).join('');
 }
 
-function render(){if(isLoreTrio(gameMode.value)){renderLoreTrio();return;}if(gameMode.value==='egg'){renderEggs();return;}
+function render(){if(gameMode.value==="quatuor"){renderQuatuor();return;}if(isLoreTrio(gameMode.value)){renderLoreTrio();return;}if(gameMode.value==='egg'){renderEggs();return;}
  if(gameMode.value==='phoneticrebus'){cards.classList.remove('boxModeGrid');const isGenerator=!mpSession||mpSession.id===mpSeats[player===1?2:1];cards.innerHTML=(isGenerator?'<div style="grid-column:1/-1;text-align:center"><strong>🔑 Vue du joueur qui randomise</strong> — réponses privées.</div>':'<div style="grid-column:1/-1;text-align:center"><strong>🧩 Rébus phonétiques</strong> — devine les Pokémon.</div>')+current.map((x,i)=>'<div class="card" id="c'+i+'"><div class="name">'+(isGenerator?mpEsc(x.p?.name||'Pokémon'):'Pokémon mystère '+(i+1))+'</div><div class="gameClue">'+(x.clue||'Rébus indisponible')+'</div>'+(!isGenerator&&(!mpSession||mpSession.id===mpSeats[player])&&!batchLocked?'<button onclick="pick('+i+')">Choisir ce Pokémon</button>':'')+'</div>').join('')+(isGenerator&&!mpSession?'<div style="grid-column:1/-1;text-align:center"><button type="button" onclick="hidePhoneticAnswers()">🔒 Passer aux joueurs</button></div>':'');return}
  if(gameMode.value==='footprint'){
   cards.classList.remove('boxModeGrid');
@@ -3078,7 +3085,8 @@ function pick(i){
  if(rollCardsBusy)return;
  if(mpSession&&!mpLobbyStarted)return;
  // En réseau, l'adversaire génère les propositions mais c'est bien le joueur actif qui choisit.
- if(mpSession&&mpSession.id!==(gameMode.value==='footprint'&&window.footprintRevealed&&(Number(window.footprintScore)||0)===0?mpSeats[player===1?2:1]:mpSeats[player]))return;
+ if(gameMode.value==="quatuor"&&(qPhase!=="award"||i===qDecoy))return;
+ if(gameMode.value!=="quatuor"&&mpSession&&mpSession.id!==(gameMode.value==='footprint'&&window.footprintRevealed&&(Number(window.footprintScore)||0)===0?mpSeats[player===1?2:1]:mpSeats[player]))return;
  if(gameMode.value==='footprint'&&!window.footprintRevealed)return;
  if(gameMode.value==='footprint'&&(current.length!==3||current.some(x=>!x?.p)||new Set(current.map(x=>footprintSourceId(x.p))).size!==3))return;
  if(batchLocked||!current[i]||!current[i].p)return;if(gameMode.value==='luckdice'&&luckDie?.hint==='generator'&&mpSession&&mpSession.id!==mpSeats[player===1?2:1])return alert('🎲 Cette face donne le choix à la personne qui randomise.');
@@ -3086,7 +3094,7 @@ function pick(i){
  batchLocked=true;
  if(mpSession){mpLastReveal={id:mpSession.id+':'+Date.now()+':'+i,origin:mpSession.id,pokemonId:current[i].p.id,eggIds:gameMode.value==='egg'?current.map(x=>x.p.id):null};mpSeenRevealId=mpLastReveal.id}
  if(gameMode.value==='egg')eggRevealAll(current.map(x=>x.p.id));else pokeReleaseAnimation(current[i].p);
- const chooser=player,recipient=(gameMode.value==='footprint'||typeMode.value==='random-d10')?chooser:sixRoundRecipient(chooser);
+ const chooser=player,recipient=(gameMode.value==='quatuor'||gameMode.value==='footprint'||typeMode.value==='random-d10')?chooser:sixRoundRecipient(chooser);
  if(gameMode.value==='footprint'){window.footprintRevealed=false;window.footprintScore=0;}
  teams[recipient].push(current[i].p);const revealedForm=formRevealText(current[i].p);if(revealedForm){gmInfo.textContent='🔓 '+revealedForm;gmPanel.style.display='block';}if(typeMode.value==='random-d10'){if(monoDiceType)monoSeen[chooser].add(monoDiceType);for(const x of current)monoExcluded[chooser].add(x.p.id);monoDiceType=null;}sixRoundOwners[recipient].push(chooser);sixRoundCounts[chooser]++;
  if(gameMode.value==='learnleave'){dealStage=0;dealStarted=false;dealRemaining=[];starterOffer.innerHTML='';dealInfo.textContent='Manche terminée. Lance une nouvelle manche.';dealButtons();}
