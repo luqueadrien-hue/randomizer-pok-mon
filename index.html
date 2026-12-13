@@ -2007,9 +2007,12 @@ async function drawByStrength(targetBST,used){
  return {p:fallback,label:'Proposition de remplacement'};
 }
 
-async function dealClue(p){
- const m=dealClueFixed;
+async function dealClue(p,m=dealClueFixed){
  if(m==='name')return '🔤 Nom du Pokémon : '+mpEsc(p.name);
+ if(m==='firstregion')return 'Première région : '+(REGION_BY_GEN[p.gen]||'Inconnue');
+ if(m==='trainerteam')return trainerTeamClue(p);
+ if(m==='phoneticrebus')return phoneticRebus(p);
+ if(m==='progressive')return (await progressiveHints(p))[0];
  if(m==='multimove'){const pool=[...new Map((p.moves||[]).map(x=>[x.name,x])).values()];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return '⚔️ Movepool : '+(await Promise.all(pool.slice(0,4).map(moveFr))).join(' • ')}
  if(m==='movelearn')return '⚔️ '+await randomRealMove(p);
  if(m==='japanesename')return await japaneseNameClue(p);
@@ -2344,22 +2347,23 @@ function renderLoreTrio(forceBlind=false){
 }
 
 let keepSwap={round:0,phase:'idle',trios:[],picks:[],decisions:[],awards:[],seat:0,blind:false,busy:false};
+function keepSwapOptions(){const extra=[['generationblind','Génération'],['firstlastletter','Première et dernière lettre'],['firstconsole','Première console'],['japanesename','Nom japonais'],['phoneticrebus','Rébus phonétique'],['egggroup','Groupe d’œufs'],['growth','Croissance'],['morphology','Morphologie'],['dominantstat','Stat dominante']];const opts=[...document.getElementById('dealClueMode').options].filter(o=>!['name','zonemusic'].includes(o.value)).map(o=>[o.value,o.textContent]);return [...new Map([...opts,...extra])].map(([v,t])=>'<option value="'+mpEsc(v)+'" '+(v===(keepSwap.clueMode||'typeblind')?'selected':'')+'>'+mpEsc(t)+'</option>').join('')}
 function keepSwapRender(){
  const g=keepSwap;if(gameMode.value!=='keepswap')return;
  let h='<div style="grid-column:1/-1"><h3>Garder ou échanger</h3>';
  if(mpSession){cards.innerHTML=h+'<p>Version locale uniquement pour le moment.</p></div>';return}
  if(g.busy){cards.innerHTML=h+'<p>Chargement…</p></div>';return}
- if(g.phase==='idle'||g.phase==='done'){cards.innerHTML=h+'<p>Six manches, un Pokémon par joueur et par manche.</p><label><input id="ksBlind" type="checkbox" '+(g.blind?'checked':'')+'> Variante à l’aveugle (types)</label><button onclick="keepSwapStart(true)">Nouvelle partie</button></div>';return}
+ if(g.phase==='idle'||g.phase==='done'){cards.innerHTML=h+'<p>Six manches, un Pokémon par joueur et par manche.</p><label><input id="ksBlind" type="checkbox" '+(g.blind?'checked':'')+'> Variante à l’aveugle</label><label>Indice : <select id="ksClue">'+keepSwapOptions()+'</select></label><button onclick="keepSwapStart(true)">Nouvelle partie</button></div>';return}
  if(g.phase==='result'){cards.innerHTML=h+'<p>Manche '+g.round+'/6 — '+g.awards.map((p,i)=>'Joueur '+(i+1)+' : '+mpEsc(p.name)).join(' • ')+'</p><button onclick="keepSwapStart(false)">Manche suivante</button></div>';return}
  if(g.phase==='pass'){cards.innerHTML=h+'<p>Passe l’écran au joueur '+(g.seat+1)+'.</p><button onclick="keepSwapReady()">Je suis prêt</button></div>';return}
  h+='<p>Manche '+g.round+'/6 — Joueur '+(g.seat+1)+'</p>';
  if(g.phase==='decision'){h+='<p>Pokémon sélectionné : '+mpEsc(g.blind?'Œuf '+(g.picks[g.seat]+1):g.trios[g.seat][g.picks[g.seat]].name)+'</p><button onclick="keepSwapAct(0)">Garder</button><button onclick="keepSwapAct(1)">Échanger</button>'}
- else {const other=g.phase==='replacement',owner=other?1-g.seat:g.seat;h+='<p>'+ (other?'Choisis un Pokémon non sélectionné de ton adversaire.':'Choisis ton Pokémon.')+'</p><div style="display:flex;flex-wrap:wrap;gap:12px">';g.trios[owner].forEach((p,i)=>{if(other&&i===g.picks[owner])return;h+='<button onclick="keepSwapAct('+i+')">'+(g.blind?'🥚 Œuf '+(i+1)+' — '+mpEsc(p.types.map(frt).join(' / ')):'<img width="100" src="'+mpEsc(p.img)+'" alt=""><br>'+mpEsc(p.name))+'</button>'});h+='</div>'}
+ else {const other=g.phase==='replacement',owner=other?1-g.seat:g.seat;h+='<p>'+ (other?'Choisis un Pokémon non sélectionné de ton adversaire.':'Choisis ton Pokémon.')+'</p><div style="display:flex;flex-wrap:wrap;gap:12px">';g.trios[owner].forEach((p,i)=>{if(other&&i===g.picks[owner])return;h+='<div style="padding:8px;border:1px solid currentColor;border-radius:8px">'+(g.blind?'🥚 Œuf '+(i+1)+' — '+p._ksHint:'<img width="100" src="'+mpEsc(p.img)+'" alt=""><br>'+mpEsc(p.name))+'<br><button onclick="keepSwapAct('+i+')">Choisir</button></div>'});h+='</div>'}
  cards.innerHTML=h+'</div>';
 }
 function keepSwapPass(phase,seat){keepSwap.next=phase;keepSwap.seat=seat;keepSwap.phase='pass';keepSwapRender()}
 function keepSwapReady(){if(keepSwap.phase!=='pass')return;keepSwap.phase=keepSwap.next;keepSwapRender()}
-async function keepSwapStart(reset=false){const g=keepSwap;if(mpSession||g.busy)return;if(reset){g.blind=!!document.getElementById('ksBlind')?.checked;g.round=0;teams[1]=[];teams[2]=[];drawTeams()}if(g.round>=6)return;g.busy=true;keepSwapRender();try{const trios=[];for(let n=0;n<2;n++){const used=new Set(),trio=[];for(let i=0;i<3;i++)trio.push(await draw(used));trios.push(trio)}g.trios=trios;g.round++;g.picks=[];g.decisions=[];g.awards=[];keepSwapPass('pick',0)}catch(e){g.phase=g.round?'result':'idle';alert(e.message)}finally{g.busy=false;keepSwapRender()}}
+async function keepSwapStart(reset=false){const g=keepSwap;if(mpSession||g.busy)return;if(reset){g.blind=!!document.getElementById('ksBlind')?.checked;g.clueMode=document.getElementById('ksClue')?.value||'typeblind';g.round=0;teams[1]=[];teams[2]=[];drawTeams()}if(g.round>=6)return;g.busy=true;keepSwapRender();try{const trios=[];for(let n=0;n<2;n++){const used=new Set(),trio=[];for(let i=0;i<3;i++){let accepted=false;for(let attempt=0;attempt<30;attempt++){const p=await draw(used);if(!g.blind){trio.push(p);accepted=true;break}try{if(g.clueMode==='pokemoncry'&&!await preparePokemonCry(p))continue;const hint=await dealClue(p,g.clueMode);if(!hint||/indisponible|en préparation|non répertorié|^\?\?\?$/.test(hint))continue;trio.push({...p,_ksHint:hint});accepted=true;break}catch(e){}}if(!accepted)throw Error('Impossible de trouver trois indices exploitables. Change les filtres ou la catégorie.')}trios.push(trio)}g.trios=trios;g.round++;g.picks=[];g.decisions=[];g.awards=[];keepSwapPass('pick',0)}catch(e){g.phase=g.round?'result':'idle';alert(e.message)}finally{g.busy=false;keepSwapRender()}}
 function keepSwapFinish(){const g=keepSwap;teams[1].push(g.awards[0]);teams[2].push(g.awards[1]);drawTeams();g.phase=g.round===6?'done':'result';if(g.round===6)alert('Partie terminée : '+g.awards.map(p=>p.name).join(' / '));keepSwapRender()}
 function keepSwapAct(i){const g=keepSwap,n=g.seat;if(!Number.isInteger(i)||i<0||i>2)return;if(g.phase==='pick'){g.picks[n]=i;if(n===0)keepSwapPass('pick',1);else keepSwapPass('decision',0)}else if(g.phase==='decision'&&i<2){g.decisions[n]=i;if(n===0)keepSwapPass('decision',1);else if(g.decisions.every(Boolean))keepSwapPass('replacement',0);else{const swap=g.decisions.some(Boolean);g.awards=[0,1].map(j=>{const k=swap?1-j:j;return g.trios[k][g.picks[k]]});keepSwapFinish()}}else if(g.phase==='replacement'&&i!==g.picks[1-n]){g.awards[n]=g.trios[1-n][i];if(n===0)keepSwapPass('replacement',1);else keepSwapFinish()}}
 
