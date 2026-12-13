@@ -941,7 +941,7 @@ function luckClue(p,i){
  const limited={'height-two':2,'ability-two':2,'dex-one':1,'feet-two':2};
  if(luckDie?.count===1||luckDie?.count===2)limited[h]=luckDie.count;
  if(h==='dex')return '🔢 Numéro Pokédex : '+p.id;
- if(h==='cry')return '🔊 Cri : '+(p.cries?.latest||p.cries?.legacy?'disponible dans la fiche Pokémon':'non disponible');
+ if(h==='cry')return (luckDie.count<3&&!luckDie.revealed?.includes(i))?'🔒 Cri disponible sur demande':pokemonCryHtml(p);
  if(h==='egg')return '🥚 Groupe d’œufs : '+(p.eggGroups||[]).join(', ');
  if(h==='description')return '📖 '+(p.flavorTexts?.[0]?.text||'Description indisponible');
  if(h==='genus')return '📚 Catégorie : '+p.genus;
@@ -1033,6 +1033,7 @@ async function monoDraw(n,type,used){
   let p;try{p=await getP(id)}catch(e){continue}
   if(!p.types.includes(type)||!valid(p))continue;
   if(p.types.some(t=>teams[n].some(old=>old.types.includes(t))))continue;
+  if(cryRequired()&&!await preparePokemonCry(p))continue;
   used.add(id);return p;
  }
  throw Error('Impossible de trouver trois Pokémon compatibles avec ce type et les filtres actuels.');
@@ -1123,7 +1124,7 @@ async function getSpecialForm(def){
  if(formCache.has(def.api))return formCache.get(def.api);
  const base=await getP(def.base),p=await fetch('https://pokeapi.co/api/v2/pokemon/'+def.api).then(r=>{if(!r.ok)throw Error('Forme indisponible : '+def.api);return r.json()});
  const sv=p.moves.some(m=>(m.version_group_details||[]).some(v=>v.version_group?.name==='scarlet-violet'));
- const o={...base,id:def.base,formKey:def.api,apiName:def.api,name:def.label,sv,img:p.sprites.other?.['official-artwork']?.front_default||p.sprites.front_default||base.img,sprite:p.sprites.front_default||base.sprite,shiny:p.sprites.other?.['official-artwork']?.front_shiny||p.sprites.front_shiny||base.shiny,types:p.types.map(x=>x.type.name),height:p.height/10,weight:p.weight/10,total:p.stats.reduce((a,x)=>a+x.base_stat,0),stats:Object.fromEntries(p.stats.map(x=>[x.stat.name,x.base_stat])),moves:p.moves.map(m=>({name:m.move.name,url:m.move.url,version_group_details:(m.version_group_details||[]).map(v=>({level_learned_at:v.level_learned_at||0,move_learn_method:{name:v.move_learn_method?.name||''},version_group:{name:v.version_group?.name||''}}))})),abilities:p.abilities.map(a=>({name:a.ability.name,url:a.ability.url,hidden:!!a.is_hidden,slot:a.slot})),cries:p.cries||base.cries,gameIndices:(p.game_indices||[]).map(x=>x.version?.name).filter(Boolean),baseExperience:p.base_experience??base.baseExperience,evYield:(p.stats||[]).filter(x=>x.effort>0).map(x=>({stat:x.stat.name,amount:x.effort}))};
+ const o={...base,id:def.base,formKey:def.api,apiName:def.api,name:def.label,sv,img:p.sprites.other?.['official-artwork']?.front_default||p.sprites.front_default||base.img,sprite:p.sprites.front_default||base.sprite,shiny:p.sprites.other?.['official-artwork']?.front_shiny||p.sprites.front_shiny||base.shiny,types:p.types.map(x=>x.type.name),height:p.height/10,weight:p.weight/10,total:p.stats.reduce((a,x)=>a+x.base_stat,0),stats:Object.fromEntries(p.stats.map(x=>[x.stat.name,x.base_stat])),moves:p.moves.map(m=>({name:m.move.name,url:m.move.url,version_group_details:(m.version_group_details||[]).map(v=>({level_learned_at:v.level_learned_at||0,move_learn_method:{name:v.move_learn_method?.name||''},version_group:{name:v.version_group?.name||''}}))})),abilities:p.abilities.map(a=>({name:a.ability.name,url:a.ability.url,hidden:!!a.is_hidden,slot:a.slot})),cries:p.cries||{},gameIndices:(p.game_indices||[]).map(x=>x.version?.name).filter(Boolean),baseExperience:p.base_experience??base.baseExperience,evYield:(p.stats||[]).filter(x=>x.effort>0).map(x=>({stat:x.stat.name,amount:x.effort}))};
  formCache.set(def.api,o);return o;
 }
 function specialFormsForSelection(){
@@ -1154,6 +1155,12 @@ async function evolutionStageOf(p){
  return 'single';
 }
 async function validEvolutionStage(p){const selected=document.getElementById('evolutionStage')?.value||'all';return selected==='all'||await evolutionStageOf(p)===selected}
+const cryChecks=new Map();
+function cryCandidates(p){return [...new Set([p.cries?.latest,p.cries?.legacy].filter(u=>typeof u==='string'&&/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/cries\/main\/cries\/pokemon\/(latest|legacy)\/\d+\.ogg$/i.test(u)))];}
+function cryPlayable(url){if(cryChecks.has(url))return cryChecks.get(url);const check=new Promise(resolve=>{const a=new Audio();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);a.oncanplay=null;a.onerror=null;a.removeAttribute('src');a.load();resolve(ok)};const timer=setTimeout(()=>finish(false),5000);a.oncanplay=()=>finish(true);a.onerror=()=>finish(false);a.preload='auto';a.src=url;a.load()});cryChecks.set(url,check);check.then(ok=>{if(!ok)cryChecks.delete(url)});return check;}
+async function preparePokemonCry(p){for(const url of cryCandidates(p)){if(await cryPlayable(url)){p._verifiedCry=url;return true}}return false}
+function cryRequired(){return gameMode.value==='pokemoncry'||(gameMode.value==='luckdice'&&luckDie?.hint==='cry')}
+function pokemonCryHtml(p){const urls=cryCandidates(p);if(p._verifiedCry&&urls.includes(p._verifiedCry)){urls.splice(urls.indexOf(p._verifiedCry),1);urls.unshift(p._verifiedCry)}return urls.length?'🔊 <audio controls preload="none" aria-label="Écouter le cri">'+urls.map(u=>'<source src="'+mpEsc(u)+'" type="audio/ogg">').join('')+'</audio>':'Cri indisponible';}
 async function draw(used){
  const [lo,hi]=range(),forms=specialFormsForSelection();
  for(let i=0;i<4000;i++){
@@ -1161,10 +1168,10 @@ async function draw(used){
   try{
    if(chooseForm){
     const def=forms[Math.floor(Math.random()*forms.length)],key='form:'+def.api;if(used.has(key))continue;
-    const p=await getSpecialForm(def);if(valid(p)&&await validEvolutionStage(p)){used.add(key);return p}
+    const p=await getSpecialForm(def);if(valid(p)&&await validEvolutionStage(p)&&(!cryRequired()||await preparePokemonCry(p))){used.add(key);return p}
    }else{
     const id=Math.floor(Math.random()*(hi-lo+1))+lo;if(used.has(id))continue;
-    const p=await getP(id);if(valid(p)&&await validEvolutionStage(p)){used.add(id);return p}
+    const p=await getP(id);if(valid(p)&&await validEvolutionStage(p)&&(!cryRequired()||await preparePokemonCry(p))){used.add(id);return p}
    }
   }catch(e){}
  }
@@ -2012,7 +2019,7 @@ async function dealClue(p){
  if(m==='wildgift')return await wildGiftClue(p);
  if(m==='capturelocation'){const e=await encounterInfo(p);return (e.details||[]).slice(0,3).join(' • ')||'Lieu et version non vérifiés'}
  if(m==='shinypalette')return shinyPaletteHtml(await shinyPalette(p,5));
- if(m==='pokemoncry')return p.cries?.latest||p.cries?.legacy?'<audio controls src="'+(p.cries.latest||p.cries.legacy)+'"></audio>':'Cri indisponible';
+ if(m==='pokemoncry')return pokemonCryHtml(p);
  if(m==='zonemusic'){const e=await encounterInfo(p),v=await zoneMusicFor(p,e);return v.audio?'<audio controls src="'+v.audio.url+'"></audio>':'Musique indisponible'}
  if(m==='progressive')return (await progressiveHints(p))[0];
  if(['weaknesses','resistances','effectiveness'].includes(m)){const pr=await defensiveProfile(p),entries=Object.entries(pr);return (m==='weaknesses'?'Faiblesses : ':m==='resistances'?'Résistances : ':'Efficacité : ')+entries.filter(x=>m==='weaknesses'?x[1]>1:m==='resistances'?x[1]<1:x[1]!==1).slice(0,m==='effectiveness'?4:18).map(x=>frt(x[0])+' ×'+x[1]).join(' • ')}
@@ -2472,8 +2479,7 @@ async function rollCards(){
      c=shinyPaletteHtml(pal);p._shinyPalette=pal;
    }
    if(gameMode.value==='pokemoncry'){
-     const cg=9;const cry=p.cries?.latest||p.cries?.legacy;
-     c=cry?`🔊 <audio controls preload="none" src="${cry}"></audio><br><small data-media-answer>Source : cri le plus récent disponible</small>`:'🔊 Cri indisponible';
+     c=pokemonCryHtml(p);
    }
    if(gameMode.value==='luckdice')c='🎲 D60 : '+luckDie.face+'/60 — '+mpEsc(luckDie.name)+'<hr>'+luckClue(p,i);current.push({p,clue:c,eggType:gameMode.value==='egg'?(p.types[Math.floor(Math.random()*p.types.length)]||'normal'):null,isLie:false,dexSource:(gameMode.value==='dexdesc'||gameMode.value==='olddesc')?(p._dexSource||'Pokédex'):null,dexChoices:gameMode.value==='dexdesc'?(p._dexChoices||[]):null,dexSelected:gameMode.value==='dexdesc'?(p._dexSelected??null):null,evoFinal:gameMode.value==='evolution'?!!p._evoFinal:false,pb:gameMode.value==='pokeballtraits'?(p._pb||pokeballTraits(p)):null,musicAnswer:gameMode.value==='zonemusic'?(p._musicAnswer||null):null,shinyAnswer:gameMode.value==='shinypalette'});
  }
